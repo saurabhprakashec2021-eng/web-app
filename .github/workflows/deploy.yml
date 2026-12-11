@@ -1,0 +1,32 @@
+name: Deploy Portfolio to EC2
+
+# Trigger the pipeline automatically when code is pushed to the main branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out the repository code onto the GitHub runner
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Use a prebuilt SCP action to copy files securely to EC2
+      - name: Copy files via SCP
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          # The source directory in the GitHub repository
+          source: "."
+          # The destination path on the EC2 instance
+          target: "/var/www/html"
+          # Ensure removed files in git are also removed on the server
+          rm: true
+          strip_components: 1
